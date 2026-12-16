@@ -1,0 +1,1 @@
+{"description":"Painel RO2015 STREAMING — backend do painel da Radiooliveira2015 (proxy autenticado para o AzuraCast)","engines":{"node":">=18"},"main":"server.js","name":"painel-ro2015-streaming","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}

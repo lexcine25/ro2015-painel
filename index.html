@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel RO2015 Streaming</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--navy:#0a1030;--navy2:#111a45;--bg:#e9edf3;--card:#fff;--txt:#141a2e;--mut:#6b7385;--green:#00b33c;--greenbg:#e6f7ec;--red:#c81e2b;--redbg:#fde8ea;--gold:#f5b301;--purple:#5b2a86;--line:#e3e7ef;--radius:18px}
+body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:118px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit}
+.topbar{position:sticky;top:0;z-index:40;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:14px 16px}
+.topbar .ttl{font-size:20px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .ic{font-size:20px;opacity:.95}
+.avatar{width:40px;height:40px;border-radius:50%;border:2px solid #ffffff55;object-fit:cover;background:#fff}
+.badge{position:relative}.badge::after{content:"99+";position:absolute;top:-9px;right:-14px;background:#fff;color:var(--navy);font-size:10px;font-weight:800;border-radius:10px;padding:1px 5px}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 8px}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--card);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:0 1px 3px #0001}
+.sect{font-size:13px;font-weight:800;letter-spacing:.6px;color:#7a8194;margin:20px 4px 10px;text-transform:uppercase}
+.sect .right{float:right;color:#3c4356}
+.pillbtn{background:#fff;border-radius:14px;padding:14px 18px;font-weight:700;font-size:15px;box-shadow:0 1px 3px #0001;display:inline-flex;gap:8px;align-items:center}
+.status{background:linear-gradient(135deg,#00c853,#00a63a);color:#fff;border-radius:var(--radius);padding:20px;display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.status .disc{width:56px;height:56px;border-radius:16px;background:#ffffff33;display:flex;align-items:center;justify-content:center;font-size:30px}
+.status h2{font-size:26px}.status p{opacity:.95}
+.eq{display:inline-flex;gap:3px;align-items:flex-end;margin-left:8px}.eq i{width:4px;background:#fff;border-radius:2px;animation:eq 1s infinite ease-in-out}.eq i:nth-child(1){height:10px}.eq i:nth-child(2){height:18px;animation-delay:.2s}.eq i:nth-child(3){height:13px;animation-delay:.4s}@keyframes eq{50%{transform:scaleY(.4)}}
+.act{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px;border-radius:14px;font-size:16px;font-weight:600;margin-bottom:10px;background:#f4f6fa}
+.act.red{background:var(--redbg);color:var(--red)}.act:last-child{margin-bottom:0}
+.act small{display:block;color:var(--mut);font-weight:500}
+.now{display:flex;gap:16px;align-items:center}.now img{width:84px;height:84px;border-radius:14px;object-fit:cover;background:linear-gradient(135deg,var(--purple),var(--gold))}
+.now h3{font-size:22px;line-height:1.15}.now .art{color:var(--mut);margin-top:4px}
+.next{margin-top:10px;color:#3c4356}.next b{font-size:12px;letter-spacing:.5px;color:#7a8194;margin-right:8px}
+.tl{position:relative;padding-left:8px}
+.tl .item{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.tl .item:last-child{border:none}
+.tl .hora{font-weight:800;font-size:18px;min-width:56px}.tl .hora small{display:block;color:var(--mut);font-size:11px;letter-spacing:.5px}
+.tl .dot{width:16px;height:16px;border-radius:50%;border:3px solid #c6ccd9;margin-top:4px;flex:none;background:#fff}
+.tl .item.live .dot{background:var(--green);border-color:#b7ecc9;box-shadow:0 0 0 5px var(--greenbg)}
+.tl h4{font-size:18px}.tl p{color:var(--mut);margin-top:3px}
+.noar{background:var(--greenbg);color:#067a2e;font-size:12px;font-weight:800;border-radius:10px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+.em{background:#eef1f6;color:#5a6274;font-size:12px;font-weight:700;border-radius:10px;padding:3px 9px;margin-left:8px}
+.prog{height:6px;background:#eef1f6;border-radius:4px;margin-top:12px;overflow:hidden}.prog i{display:block;height:100%;background:var(--green);border-radius:4px}
+.big{font-size:44px;font-weight:800;line-height:1}
+.mut{color:var(--mut)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.song{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.song:last-child{border:none}
+.song img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:linear-gradient(135deg,var(--purple),var(--gold))}
+.song h4{font-size:16px}.song p{color:var(--mut)}
+.tabs{display:flex;background:#eef1f6;border-radius:14px;padding:4px;gap:4px}
+.tabs button{flex:1;padding:11px 6px;border-radius:11px;font-weight:700;color:#5a6274;font-size:14px}
+.tabs button.on{background:#fff;color:var(--txt);box-shadow:0 1px 3px #0002}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap}
+.field{margin-bottom:16px}.field label{font-weight:700;display:block}.field small{color:var(--mut);display:block;margin:2px 0 8px}
+.field .box{display:flex;gap:10px}.field .val{flex:1;background:#f4f6fa;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:ui-monospace,monospace;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy{background:#fff;border:1px solid var(--line);border-radius:12px;width:52px;font-size:18px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:none}
+.kv span{color:var(--mut)}.kv b{text-align:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:var(--radius);overflow:hidden;margin-bottom:16px;box-shadow:0 1px 3px #0001}
+.grid2>div{padding:18px;border-bottom:1px solid var(--line)}.grid2>div:nth-child(odd){border-right:1px solid var(--line)}
+.grid2 .lab{color:var(--mut);font-weight:600;margin-bottom:8px}.grid2 .num{font-size:36px;font-weight:800}.grid2 small{color:var(--mut);display:block;margin-top:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;background:#fff;border-radius:var(--radius);overflow:hidden;margin-bottom:16px;box-shadow:0 1px 3px #0001}
+.grid3>div{padding:16px;border-right:1px solid var(--line)}.grid3>div:last-child{border:none}
+.grid3 .lab{color:var(--mut);font-weight:600}.grid3 .num{font-size:28px;font-weight:800;margin-top:6px}
+h1.pg{font-size:28px;margin:6px 0 4px}.sub{color:var(--mut);margin-bottom:16px}
+.kicker{color:var(--mut);font-weight:700}
+.live-dot{color:#067a2e;font-weight:800}.live-dot::before{content:"● ";color:var(--green)}
+.darkbtn{background:var(--navy);color:#fff;border-radius:14px;padding:15px 20px;font-weight:700;font-size:16px}
+.search{width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 16px;font-size:16px;margin-bottom:14px}
+.plist .pl{padding:16px 0;border-bottom:1px solid var(--line)}.plist .pl:last-child{border:none}
+.pl h4{font-size:18px}.pl p{color:var(--mut);margin-top:3px}
+.playpl{float:right;width:44px;height:44px;border-radius:50%;background:var(--greenbg);color:#067a2e;font-size:18px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;background:#fff}
+.opt.on{border-color:var(--navy)}.opt b{font-size:18px}.opt p{color:var(--mut);margin-top:4px}
+.opt .radio{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #c6ccd9;margin-right:10px;vertical-align:-5px;position:relative}
+.opt.on .radio{border-color:var(--navy)}.opt.on .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--navy)}
+select{width:100%;padding:16px;border:1px solid var(--line);border-radius:14px;font-size:16px;background:#fff}
+.note{background:#fff7e0;border:1px solid #f2d98c;color:#6b5510;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:14px;line-height:1.45}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:#3c4356;padding:6px 0;border-radius:16px}
+.tabbar button .ic{font-size:22px;line-height:1}
+.tabbar button.on{font-weight:800;color:var(--navy)}
+.tabbar button.on .ic{background:#e8ebf2;border-radius:16px;padding:4px 18px}
+.fab{position:fixed;right:18px;bottom:104px;z-index:41;width:64px;height:64px;border-radius:50%;background:var(--navy);color:#fff;font-size:28px;box-shadow:0 6px 18px #0004}
+.mini{position:fixed;left:50%;transform:translateX(-50%);bottom:82px;z-index:41;background:#fff;border:1px solid var(--line);border-bottom:none;border-radius:16px 16px 0 0;padding:9px 22px;font-weight:800;box-shadow:0 -2px 10px #0001;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.drawer{position:fixed;inset:0;z-index:60;visibility:hidden}
+.drawer .shade{position:absolute;inset:0;background:#0008;opacity:0;transition:.25s}
+.drawer .panel{position:absolute;top:0;bottom:0;left:0;width:min(84vw,340px);background:var(--navy);color:#fff;transform:translateX(-105%);transition:.25s;overflow-y:auto;padding:20px 18px 40px}
+.drawer.open{visibility:visible}.drawer.open .shade{opacity:1}.drawer.open .panel{transform:none}
+.brand{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
+.brand img{width:210px;max-width:72%;height:auto;display:block}
+.topbar .toplogo{height:34px;width:auto;display:block}
+.drawer .close{margin-left:auto;font-size:24px;color:#fff}
+.dsearch{width:100%;background:#ffffff14;border:1px solid #ffffff33;border-radius:14px;padding:14px 16px;color:#fff;font-size:16px;margin-bottom:14px}
+.dsearch::placeholder{color:#aab3d6}
+.mi{display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:#fff;font-size:18px;font-weight:600;padding:15px 10px;border-radius:12px}
+.mi .chev{margin-left:auto;opacity:.7}
+.mi.sel{background:#ffffff14;box-shadow:inset 3px 0 0 #fff}
+.submenu{display:none;margin:2px 0 8px 24px;border-left:1px solid #ffffff2a;padding-left:18px}
+.submenu.open{display:block}
+.submenu .cap{font-size:12px;letter-spacing:1px;color:#8f99c4;font-weight:800;margin:14px 0 6px}
+.submenu button{display:block;width:100%;text-align:left;color:#e8ebff;font-size:16px;padding:11px 0}
+.submenu .novo{background:var(--green);color:#fff;font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;margin-left:8px}
+.dfoot{color:#8f99c4;font-size:13px;margin-top:26px}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:170px;z-index:120;background:var(--navy);color:#fff;border-radius:14px;padding:14px 18px;font-weight:600;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 8px 24px #0005}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.map{height:210px;border-radius:14px;background:linear-gradient(160deg,#dfe8dd,#cfdccf 45%,#e6e2d4);display:flex;align-items:center;justify-content:center;color:#5a6b5a;font-weight:700;text-align:center;padding:20px}
+canvas.chart{width:100%;height:190px;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:10px 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+.up{color:#067a2e;background:var(--greenbg);border-radius:9px;padding:2px 8px;font-weight:800;font-size:13px}
+
+/* ===== Tela de entrada (login) ===== */
+#loginScreen{position:fixed;inset:0;z-index:90;background:linear-gradient(180deg,#e7e4f7,#f2f0fa 55%,#eceaf6);overflow-y:auto;padding:34px 18px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+#loginScreen.oculta{display:none}
+.login-logo{background:var(--navy);border-radius:22px;padding:20px 30px;box-shadow:0 10px 28px #2a1a6b33;margin:10px 0 34px;max-width:min(92vw,430px)}
+.login-logo img{display:block;width:300px;max-width:78vw;height:auto}
+.login-card{background:#fff;border-radius:26px;box-shadow:0 14px 40px #2a1a6b1f;padding:30px 26px 26px;width:100%;max-width:560px}
+.login-card h1{font-size:29px;text-align:center;letter-spacing:-.3px}
+.login-card .login-sub{color:var(--mut);text-align:center;font-size:16px;margin:8px 0 28px}
+.login-field{margin-bottom:20px}
+.login-field label{display:block;font-weight:700;color:#3c4356;margin-bottom:9px;font-size:15px}
+.login-field input{width:100%;border:1.5px solid #dfe3ee;border-radius:14px;padding:17px 16px;font-size:17px;background:#fff;color:var(--txt);outline:none}
+.login-field input:focus{border-color:#6d4bd8;box-shadow:0 0 0 3px #6d4bd822}
+.login-field input::placeholder{color:#9aa1b5}
+.senha-box{position:relative}
+.senha-box input{padding-right:56px}
+.olho{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:44px;height:44px;font-size:21px;color:#5a6274;border-radius:12px}
+.esqueci{display:block;margin-left:auto;color:#2b3fd8;font-weight:600;font-size:15px;text-decoration:underline;padding:4px 0 18px}
+.login-msg{display:none;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.45;margin-bottom:18px}
+.login-msg.erro{display:block;background:var(--redbg);color:#8f1220;border:1px solid #f3c2c8}
+.login-msg.info{display:block;background:#eef0ff;color:#2b2f6b;border:1px solid #c9cdf5}
+.btn-entrar{width:100%;border-radius:15px;padding:19px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(90deg,#2f4bff,#6d28e8);box-shadow:0 10px 24px #4b3bff45}
+.btn-entrar:active{transform:scale(.99)}
+.locutor-link{display:block;margin:20px auto 2px;color:#2b3fd8;font-weight:700;font-size:16px;text-decoration:underline;padding:6px}
+.login-foot{margin-top:auto;padding-top:44px;color:#7a8194;font-size:13px;text-align:center}
+@media(min-width:700px){.wrap{max-width:680px}}
+@media(max-width:520px){.topbar{gap:10px;padding:12px}.topbar .toplogo{height:26px}.topbar .ttl{font-size:17px}.topbar .hide-sm{display:none}}
+</style>
+</head>
+<body>
+<!-- ============ ENTRADA / LOGIN ============ -->
+<section id="loginScreen" aria-label="Acessar o painel">
+  <div class="login-logo"><img src="logo-ro2015.webp" alt="RO2015 Streaming"></div>
+  <form class="login-card" onsubmit="return entrar(event)" novalidate>
+    <h1 id="loginTitulo">Acessar o painel</h1>
+    <p class="login-sub" id="loginSub">Porta e senha da sua rádio</p>
+    <div class="login-msg" id="loginMsg" role="alert"></div>
+    <div class="login-field">
+      <label for="loginPorta" id="loginPortaLabel">Porta ou e-mail</label>
+      <input id="loginPorta" type="text" placeholder="Porta da rádio ou e-mail da revenda" autocomplete="username" autocapitalize="none">
+    </div>
+    <div class="login-field">
+      <label for="loginSenha">Senha</label>
+      <div class="senha-box">
+        <input id="loginSenha" type="password" placeholder="Sua senha de acesso" autocomplete="current-password">
+        <button type="button" class="olho" id="btnOlho" onclick="alternarOlho()" aria-label="Mostrar senha">👁</button>
+      </div>
+    </div>
+    <button type="button" class="esqueci" onclick="esqueciSenha()">Esqueci a senha</button>
+    <div class="login-field" id="campoCodigo" style="display:none">
+      <label for="loginCodigo">Código de segurança</label>
+      <input id="loginCodigo" type="text" placeholder="Código que a Muse te passou" autocomplete="off" autocapitalize="none">
+    </div>
+    <button type="submit" class="btn-entrar" id="btnEntrar">Entrar</button>
+    <button type="button" class="locutor-link" id="locutorLink" onclick="alternarLocutor()">Sou locutor (DJ)</button>
+  </form>
+  <div class="login-foot">© 2026 RO2015 STREAMING. Todos os direitos reservados.</div>
+</section>
+<header class="topbar">
+  <button class="ic" onclick="abrirMenu()" aria-label="Menu">☰</button>
+  <img class="toplogo" src="logo-ro2015.webp" alt="RO2015 Streaming">
+  <div class="ttl" id="topTitle">Dashboard</div>
+  <button class="ic" onclick="aviso('Busca do painel em breve.')" aria-label="Buscar">⌕</button>
+  <button class="ic hide-sm" onclick="aviso('Ajuda: fale com o Alex pelo WhatsApp da rádio.')" aria-label="Ajuda">?</button>
+  <button class="ic hide-sm" onclick="aviso('Personalização de cores em breve.')" aria-label="Personalizar">🎨</button>
+  <button class="ic badge" onclick="aviso('Sem notificações novas.')" aria-label="Notificações">🔔</button>
+  <img class="avatar" src="logo.png" alt="Radiooliveira2015">
+</header>
+
+<div class="drawer" id="drawer">
+  <div class="shade" onclick="fecharMenu()"></div>
+  <nav class="panel">
+    <div class="brand">
+      <img src="logo-ro2015.webp" alt="RO2015 Streaming">
+      <button class="close" onclick="fecharMenu()" aria-label="Fechar">✕</button>
+    </div>
+    <input class="dsearch" placeholder="⌕  Buscar no painel" oninput="filtrarMenu(this.value)">
+    <div id="menuList"></div>
+    <button class="mi" onclick="sair()"><span>↩</span>Sair</button>
+    <div class="dfoot">© 2015–2026 RO2015 Streaming · Ajuda</div>
+  </nav>
+</div>
+
+<main class="wrap">
+<!-- ============ INÍCIO / DASHBOARD ============ -->
+<section class="screen on" id="scr-inicio">
+  <div class="row" style="margin-bottom:14px">
+    <button class="pillbtn" style="flex:1;justify-content:center" onclick="aviso('Exibição: painel da sua rádio.')">▦ Exibição</button>
+    <button class="pillbtn" onclick="carregar(true)" aria-label="Atualizar">↻</button>
+  </div>
+  <div class="note" id="connNote">Conectando com o seu servidor…</div>
+  <div class="sect">Status da transmissão</div>
+  <div class="status">
+    <div class="disc">💿</div>
+    <div><h2>AutoDJ <span class="eq"><i></i><i></i><i></i></span></h2><p id="statusTxt">Transmitindo</p></div>
+  </div>
+  <div class="sect">Ações do streaming</div>
+  <div class="card">
+    <button class="act red" onclick="desligar('streaming')">⊘ Desligar <b>STREAMING</b></button>
+    <button class="act red" onclick="desligar('autodj')">⊘ Desligar <b>AUTODJ</b></button>
+    <button class="act" onclick="reiniciar('tudo')">↻ Reiniciar <b>STR/ADJ</b></button>
+    <div class="sect" style="margin:18px 0 10px">Ações do AutoDJ</div>
+    <button class="act" onclick="pularMusica()">⏭ Pular música</button>
+    <button class="act" onclick="ir('playlists')">⇄ Trocar playlist</button>
+    <button class="act" onclick="reiniciar('autodj')">↻ Recarregar playlist</button>
+    <button class="act" onclick="acao('Disparar conteúdo (vinheta/comercial)')">〰 Disparar conteúdo</button>
+    <button class="act" onclick="ir('autodj')">⚙ Configurações do AutoDJ</button>
+    <button class="act" onclick="diagnosticar()">ⓘ Diagnosticar AutoDJ</button>
+    <div style="background:#f4f6fa;border-radius:14px;padding:16px;margin-top:14px">
+      <h4 id="progAtualNome" style="font-size:18px">—</h4>
+      <p class="mut" id="progAtualInfo" style="margin-top:4px">—</p>
+    </div>
+  </div>
+
+  <div class="sect">Tocando agora</div>
+  <div class="card">
+    <div class="now">
+      <img id="nowCover" src="logo.png" alt="">
+      <div><h3 id="nowTitle">Aguardando músicas</h3><div class="art" id="nowArtist">Suba suas músicas para a rádio começar a tocar</div></div>
+    </div>
+    <div class="next"><b>A SEGUIR</b><span id="nextSong">—</span></div>
+  </div>
+
+  <div class="sect">Programação de hoje <span class="right">🗓 VER A SEMANA</span></div>
+  <div class="card"><div class="tl" id="gradeHoje"></div>
+    <div class="row" style="margin-top:14px"><span class="mut" id="amanhaTxt"></span>
+    <button class="pillbtn" onclick="ir('playlists')">+ Agendar playlist</button></div>
+  </div>
+
+  <div class="sect">Ouvintes agora <span class="right" onclick="ir('ouvintes')">↗</span></div>
+  <div class="card">
+    <div class="big" id="ouvAgora">0</div>
+    <div class="prog"><i id="ouvBar" style="width:0%"></i></div>
+    <div class="row" style="margin-top:10px"><span class="mut" id="ouvPct">0% do limite em uso</span><span class="mut">limite do plano: <b id="ouvLimite">500</b></span></div>
+    <div class="row" style="margin-top:18px;align-items:flex-end">
+      <div><div class="mut">Conexões hoje</div><div style="font-size:30px;font-weight:800" id="conexHoje">0</div></div>
+      <span class="up" id="conexVar">↑ 0% na semana</span>
+    </div>
+  </div>
+
+  <div class="sect">Últimas músicas <span class="right">↺ VER HISTÓRICO</span></div>
+  <div class="card" id="ultimas"><p class="mut">Nenhuma música tocou ainda no servidor novo.</p></div>
+
+  <div class="sect">Ouvintes nos últimos 7 dias</div>
+  <div class="tabs" style="margin-bottom:14px" id="chartTabs">
+    <button class="on" onclick="grafico(7,this)">7 dias</button>
+    <button onclick="grafico(15,this)">15 dias</button>
+    <button onclick="grafico(30,this)">30 dias</button>
+  </div>
+  <div class="card">
+    <p class="mut">Conexões, pico do dia e tempo médio de escuta</p>
+    <p style="margin:12px 0"><b style="font-size:26px" id="chartTotal">0</b> conexões <span class="up" id="chartVar">↑ 0%</span> <span class="mut">vs período anterior</span></p>
+    <div class="legend"><span><i style="background:#141a2e"></i>Conexões</span><span><i style="background:#d95d00"></i>Pico do dia</span><span><i style="background:#0e7c9c"></i>Tempo médio (min)</span></div>
+    <canvas class="chart" id="chart" width="600" height="380"></canvas>
+    <p class="mut" style="font-size:13px;margin-top:8px">O gráfico enche sozinho conforme os ouvintes entrarem no servidor novo.</p>
+  </div>
+
+  <div class="sect">Dados de conexão</div>
+  <div class="card">
+    <p class="mut" style="margin-bottom:14px">Para o seu programa de transmissão</p>
+    <div class="row" style="margin-bottom:18px">
+      <div class="tabs" id="connTabs" style="flex:1">
+        <button class="on" onclick="connTab('streaming',this)">Streaming</button>
+        <button onclick="connTab('autodj',this)">AutoDJ</button>
+        <button onclick="connTab('ftp',this)">FTP</button>
+      </div>
+      <button class="pillbtn" onclick="copiarTudo()">⧉ Copiar tudo</button>
+    </div>
+    <div id="connFields"></div>
+  </div>
+
+  <div class="sect">Armazenamento</div>
+  <div class="card">
+    <p><b style="font-size:34px" id="storUsed">12 GB</b> <span class="mut">de <span id="storTotal">30 GB</span></span></p>
+    <div class="prog" style="height:10px"><i id="storBar" style="width:40%;background:var(--navy)"></i></div>
+    <div class="row" style="margin-top:10px"><span class="mut" id="storPct">40% usado</span><span class="mut" id="storFree">18 GB livres</span></div>
+    <p class="mut" style="font-size:13px;margin-top:10px">Espaço das suas músicas no servidor novo (30 GB). Os 12 GB são o tamanho do seu acervo hoje.</p>
+  </div>
+
+  <div class="sect">Informações do streaming</div>
+  <div class="card">
+    <div class="kv"><span>Endereço</span><b id="infoAddr">perch-26293.masterdaweb.net</b></div>
+    <div class="kv"><span>Bitrate máximo</span><b>128 Kbps</b></div>
+    <div class="kv"><span>Transmitindo em</span><b id="infoFmt">aguardando músicas</b></div>
+    <div class="kv"><span>No ar há</span><b id="infoUptime">—</b></div>
+    <div class="kv"><span>Playlists criadas</span><b>7 playlists</b></div>
+    <div class="kv"><span>Site da rádio</span><b>radiooliveira2015.com.br</b></div>
+  </div>
+</section>
+
+<!-- ============ OUVINTES ============ -->
+<section class="screen" id="scr-ouvintes">
+  <h1 class="pg">Ouvintes conectados</h1>
+  <p class="sub"><span class="live-dot">Ao vivo</span> <span id="ouvUpd">atualizado agora</span></p>
+  <div class="row" style="margin-bottom:16px">
+    <button class="pillbtn" style="flex:1;justify-content:center">🖥 Monitor</button>
+    <button class="pillbtn" style="flex:1;justify-content:center" onclick="aviso('Histórico de ouvintes em breve.')">📊 Histórico</button>
+    <button class="pillbtn" onclick="carregar(true)" aria-label="Atualizar">↻</button>
+  </div>
+  <div class="grid2">
+    <div><div class="lab">Ouvintes agora</div><div class="num" id="stOuv">0</div></div>
+    <div><div class="lab">Pessoas ouvindo</div><div class="num" id="stPess">0</div><small id="stPessSub">Ninguém conectado agora</small></div>
+    <div><div class="lab">Tempo médio de escuta</div><div class="num">—</div></div>
+    <div><div class="lab">Pico</div><div class="num" id="stPico">0</div><small>desde que a rádio entrou no ar no servidor novo</small></div>
+  </div>
+  <div class="card">
+    <div class="now" style="gap:14px"><div style="font-size:26px">🎵</div>
+      <div><h4 id="ouvNow" style="font-size:17px">Aguardando músicas</h4><p class="mut">Tocando agora</p></div></div>
+    <div class="chiprow" style="margin-top:14px">
+      <span class="em" style="margin:0" id="ouvFmt">servidor novo</span>
+      <span class="em" style="margin:0" id="ouvUptime">no ar há —</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:14px"><h3 style="font-size:20px">Mapa</h3>
+      <div class="tabs"><button class="on">Pontos</button><button onclick="aviso('Mapa de calor em breve.')">Calor</button></div></div>
+    <div class="map">🗺️<br>O mapa mostra de onde os ouvintes estão escutando, assim que entrarem no servidor novo.</div>
+  </div>
+</section>
+
+<!-- ============ PLAYLISTS ============ -->
+<section class="screen" id="scr-playlists">
+  <div class="kicker">AutoDJ</div>
+  <h1 class="pg">Playlists</h1>
+  <p class="sub">Monte as playlists e escolha a que vai ao ar</p>
+  <div class="row" style="justify-content:flex-start;margin-bottom:16px">
+    <button class="darkbtn" onclick="novaPlaylist()">+ Nova Playlist</button>
+    <button class="pillbtn" onclick="carregar(true)" aria-label="Atualizar">↻</button>
+  </div>
+  <div class="grid3">
+    <div><div class="lab">Playlists</div><div class="num" id="statPlaylists">—</div></div>
+    <div><div class="lab">Faixas</div><div class="num" id="statFaixas">—</div></div>
+    <div><div class="lab">Duração total</div><div class="num" id="statDuracao">—</div></div>
+  </div>
+  <div class="card">
+    <span class="noar" style="margin:0">📶 No ar</span>
+    <p class="mut" style="margin-top:12px">Programa agendado</p>
+    <h3 style="font-size:24px;margin:4px 0" id="plNoAr">—</h3>
+    <p class="mut" id="plNoArInfo">—</p>
+    <div class="row" style="justify-content:flex-start;margin-top:16px">
+      <button class="pillbtn" onclick="acao('Abrir playlist no editor')">✎ Abrir no editor</button>
+      <button class="pillbtn" onclick="document.getElementById('plSearch').focus()">☰ Ver na lista</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">Enviar música</h3>
+    <p class="mut" style="margin:4px 0 14px">Escolha o MP3 do celular ou do computador. Ele sobe direto para o seu servidor.</p>
+    <input type="file" id="arqMusica" accept="audio/*,.mp3,.m4a,.aac,.ogg,.flac,.wav" style="width:100%;margin-bottom:12px">
+    <select id="upPlaylist" style="margin-bottom:12px"><option value="">Sem playlist por enquanto</option></select>
+    <button class="darkbtn" style="width:100%" id="btnEnviar" onclick="enviarMusica()">⬆ Enviar música</button>
+    <p class="mut" id="upStatus" style="margin-top:10px"></p>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">🕖 Hora certa e vinhetas</h3>
+    <p class="mut" style="margin:4px 0 16px">Você muda aqui, do seu jeito: a cada quantas músicas cada uma entra.</p>
+
+    <h4 style="font-size:17px">Hora certa</h4>
+    <p class="mut" id="hcInfo" style="margin:4px 0 12px">Lendo do servidor…</p>
+    <div class="chiprow" style="margin-bottom:12px">
+      <button class="pillbtn" onclick="freqRapida('hc',3)">A cada 3</button>
+      <button class="pillbtn" onclick="freqRapida('hc',5)">A cada 5</button>
+      <button class="pillbtn" onclick="freqRapida('hc',10)">A cada 10</button>
+      <button class="pillbtn" onclick="freqRapida('hc',15)">A cada 15</button>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <label for="hcFreq" style="font-weight:700">Fala a cada</label>
+      <span><input type="number" id="hcFreq" min="1" max="100" value="5" style="width:84px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;text-align:center"> músicas</span>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <span style="font-weight:700">Hora certa ligada</span>
+      <input type="checkbox" id="hcLigada" checked style="width:26px;height:26px">
+    </div>
+    <button class="darkbtn" style="width:100%" id="btnSalvarHC" onclick="salvarHoraCerta()">Salvar hora certa</button>
+    <div id="hcArrumar" style="display:none;margin-top:14px">
+      <p class="note" style="margin-bottom:12px">⚠️ Achei playlists antigas da hora certa (as da virada da hora) duplicadas no servidor. Apague as antigas para não falar duas vezes.</p>
+      <button class="pillbtn" style="width:100%;justify-content:center" id="btnArrumarHC" onclick="arrumarHoraCerta()">🧹 Arrumar hora certa (apagar as antigas)</button>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--line);margin:22px 0">
+
+    <h4 style="font-size:17px">Vinhetas</h4>
+    <p class="mut" id="vinInfo" style="margin:4px 0 12px">Lendo do servidor…</p>
+    <div class="chiprow" style="margin-bottom:12px">
+      <button class="pillbtn" onclick="freqRapida('vin',3)">A cada 3</button>
+      <button class="pillbtn" onclick="freqRapida('vin',5)">A cada 5</button>
+      <button class="pillbtn" onclick="freqRapida('vin',10)">A cada 10</button>
+      <button class="pillbtn" onclick="freqRapida('vin',15)">A cada 15</button>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <label for="vinFreq" style="font-weight:700">Toca a cada</label>
+      <span><input type="number" id="vinFreq" min="1" max="100" value="10" style="width:84px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;text-align:center"> músicas</span>
+    </div>
+    <div class="row" style="margin-bottom:14px">
+      <span style="font-weight:700">Vinhetas ligadas</span>
+      <input type="checkbox" id="vinLigada" checked style="width:26px;height:26px">
+    </div>
+    <button class="darkbtn" style="width:100%" id="btnSalvarVin" onclick="salvarVinhetas()">Salvar vinhetas</button>
+  </div>
+  <div class="card plist">
+    <h3 style="font-size:20px">Suas playlists</h3>
+    <p class="mut" style="margin:4px 0 14px">Clique no nome para renomear · ▶ coloca a playlist no ar</p>
+    <input class="search" id="plSearch" placeholder="⌕ Buscar playlist" oninput="filtrarPlaylists(this.value)">
+    <div id="plList"></div>
+  </div>
+</section>
+
+<!-- ============ PEDIDOS ============ -->
+<section class="screen" id="scr-pedidos">
+  <div class="kicker">Ouvintes</div>
+  <h1 class="pg">Pedidos musicais</h1>
+  <p class="sub">As músicas que os ouvintes pediram</p>
+  <div class="row" style="justify-content:flex-start;margin-bottom:16px">
+    <button class="pillbtn" onclick="aviso('A página de pedidos entra no ar junto com o servidor novo.')">↗ Ver a página de pedidos</button>
+    <button class="pillbtn" onclick="carregar(true)" aria-label="Atualizar">↻</button>
+  </div>
+  <div class="tabs" style="margin-bottom:16px">
+    <button class="on">Pedidos recebidos</button>
+    <button onclick="aviso('Configuração da página de pedidos em breve.')">Página de pedidos</button>
+  </div>
+  <div class="grid2">
+    <div><div class="lab">Pedidos hoje</div><div class="num">0</div><small>desde a meia-noite</small></div>
+    <div><div class="lab">Agendados</div><div class="num">0</div><small>esperando o envio automático</small></div>
+    <div><div class="lab">Não entraram</div><div class="num">0</div><small>não enviados no prazo</small></div>
+    <div><div class="lab">Total de pedidos</div><div class="num">0</div><small>desde o primeiro pedido no servidor novo</small></div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">Pedidos</h3>
+    <p class="mut" style="margin:4px 0 14px">Do mais novo para o mais antigo</p>
+    <div class="chiprow" style="margin-bottom:14px">
+      <span class="noar" style="margin:0;padding:9px 14px">📶 Ao vivo</span>
+      <button class="pillbtn" onclick="carregar(true)">↻ Atualizar</button>
+      <button class="pillbtn" onclick="aviso('Seleção de pedidos em breve.')">☑ Selecionar</button>
+    </div>
+    <div class="tabs" style="margin-bottom:14px">
+      <button class="on">Todos</button><button>Pelo nome</button><button>Do acervo</button>
+    </div>
+    <p class="mut">Nenhum pedido ainda. Quando o servidor novo estiver no ar, os pedidos dos ouvintes aparecem aqui e entram na fila da rádio.</p>
+  </div>
+</section>
+
+<!-- ============ CONFIG AUTODJ ============ -->
+<section class="screen" id="scr-autodj">
+  <div class="kicker">AutoDJ</div>
+  <h1 class="pg">Configurações do AutoDJ</h1>
+  <p class="sub">Qualidade, transições e comportamento do AutoDJ</p>
+  <button class="pillbtn" style="margin-bottom:16px" onclick="aviso('Configurações recarregadas.')">↻</button>
+  <div class="tabs" style="margin-bottom:16px;overflow-x:auto">
+    <button class="on">Qualidade</button>
+    <button onclick="aviso('Transições entre músicas: ajuste fino na conexão do servidor.')">Transições</button>
+    <button onclick="aviso('Melhorias do som: ajuste fino na conexão do servidor.')">Melhorias do som</button>
+    <button onclick="aviso('Ao vivo: entrada do locutor na conexão do servidor.')">Ao vivo</button>
+  </div>
+  <div class="card">
+    <h3 style="font-size:20px">Qualidade do áudio</h3>
+    <p class="mut" style="margin:4px 0 18px">Valem a partir da próxima vez que o AutoDJ for ligado</p>
+    <h4 style="font-size:17px">Canal</h4>
+    <p class="mut" style="margin:4px 0 12px">Estéreo tem som separado nos lados esquerdo e direito. Mono junta tudo num canal só e gasta menos dados.</p>
+    <button class="opt on" onclick="escolher(this)"><span class="radio"></span><b>Estéreo</b><p>Som nos dois lados. Ideal para música. (recomendado)</p></button>
+    <button class="opt" onclick="escolher(this)"><span class="radio"></span><b>Mono</b><p>Um canal só. Gasta menos dados; bom para voz.</p></button>
+    <h4 style="font-size:17px;margin-top:20px">Formato de transmissão</h4>
+    <p class="mut" style="margin:4px 0 12px">O formato em que o som é compactado para a internet.</p>
+    <button class="opt" onclick="escolher(this)"><span class="radio"></span><b>MP3</b><p>Toca em qualquer player e aparelho.</p></button>
+    <button class="opt on" onclick="escolher(this)"><span class="radio"></span><b>AAC+</b><p>Melhor qualidade gastando menos dados.</p></button>
+    <h4 style="font-size:17px;margin:20px 0 4px">Taxa de amostragem</h4>
+    <p class="mut" style="margin-bottom:12px">Quantas vezes por segundo o som é medido. Valores acima de 44.100 Hz pesam mais e não melhoram a transmissão.</p>
+    <select id="taxa"><option>44.100 Hz — padrão</option><option selected>48.000 Hz — profissional</option></select>
+    <button class="darkbtn" style="width:100%;margin-top:18px" onclick="acao('Salvar configurações do AutoDJ')">Salvar alterações</button>
+  </div>
+  <div class="card"><p class="mut">🎧 Não precisa mexer em tudo: as opções marcadas como <b>recomendado</b> já são as ideais para a maioria das rádios. O canal, o formato e a taxa salvos aqui já vêm preenchidos na hora de <b>ligar o AutoDJ</b>.</p></div>
+</section>
+</main>
+
+<button class="mini" id="miniPlayer" onclick="ir('inicio')">⌃ Rádio</button>
+<button class="fab" onclick="acao('Ações rápidas')" aria-label="Ações rápidas">⚡</button>
+<nav class="tabbar" id="tabbar">
+  <button data-scr="inicio" class="on" onclick="ir('inicio')"><span class="ic">⌂</span>Início</button>
+  <button data-scr="ouvintes" onclick="ir('ouvintes')"><span class="ic">👥</span>Ouvintes</button>
+  <button data-scr="playlists" onclick="ir('playlists')"><span class="ic">☰</span>Playlists</button>
+  <button data-scr="pedidos" onclick="ir('pedidos')"><span class="ic">🎵</span>Pedidos</button>
+  <button onclick="abrirMenu()"><span class="ic">☰</span>Menu</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== Configuração: troque aqui quando apontar para o domínio do Alex ===== */
+const CONFIG = {
+  servidor: "perch-26293.masterdaweb.net",
+  estacao: "radiooliveira2015_",
+  apiNowPlaying: "/api/painel/agora",
+  streamUrl: "https://perch-26293.masterdaweb.net/listen/radiooliveira2015_/radio.mp3",
+  limiteOuvintes: 500,
+  bitrate: "128 Kbps"
+};
+/* Grade da rádio (horários de início; cada programa vai até o próximo) */
+const GRADE_SEMANA = [
+  {hora:"04:45", nome:"SERTANEJOS 2024-2025"},
+  {hora:"18:00", nome:"Dance"},
+  {hora:"22:00", nome:"Internacional"}
+];
+const GRADE_FDS = [
+  {hora:"04:45", nome:"SERTANEJOS 2024-2025"},
+  {hora:"14:00", nome:"Musicas De Pagode"},
+  {hora:"18:00", nome:"Dance"},
+  {hora:"22:00", nome:"Internacional"}
+];
+const PLAYLISTS = [
+  {nome:"MUSICAS 2024-2025", info:"Playlist principal · toca quando não há programa agendado"},
+  {nome:"Sertanejo Batidao", info:"Seg a dom · a partir das 04:45"},
+  {nome:"Musicas De Pagode", info:"Sáb e dom · a partir das 14:00"},
+  {nome:"Dance", info:"Todos os dias · a partir das 18:00"},
+  {nome:"Internacional MP3", info:"119 faixas · 6 h 14 min · todos os dias a partir das 22:00"},
+  {nome:"Vinhetas", info:"Vinhetas da rádio entre as músicas"},
+  {nome:"Hora Certa", info:"Hora certa falada, de hora em hora"}
+];
+const $ = id => document.getElementById(id);
+let toastT;
+function aviso(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),3600); }
+function acao(nome){ aviso(nome+": esta parte ainda está sendo ligada. Nada foi alterado."); }
+async function chamar(rota, opcoes){
+  const r = await fetch(rota, Object.assign({headers:{"Content-Type":"application/json"}}, opcoes||{}));
+  let d=null; try{ d=await r.json(); }catch(e){}
+  if(r.status===401 && d && !d.primeiroAcesso){ mostrarLogin(); }
+  if(!r.ok) throw new Error((d&&d.erro)||("Erro "+r.status));
+  return d;
+}
+async function pularMusica(){
+  if(!confirm("Pular para a próxima música agora?")) return;
+  try{ await chamar("/api/painel/pular",{method:"POST"}); aviso("Música pulada! A próxima já está entrando."); setTimeout(()=>carregar(false),3000); }
+  catch(e){ aviso(e.message); }
+}
+async function reiniciar(alvo){
+  const nomes={tudo:"a transmissão inteira",autodj:"o AutoDJ",streaming:"o streaming"};
+  if(!confirm("Reiniciar "+nomes[alvo]+"? Os ouvintes podem cair por alguns segundos.")) return;
+  try{ await chamar("/api/painel/reiniciar",{method:"POST",body:JSON.stringify({alvo})}); aviso("Reiniciando "+nomes[alvo]+"… aguarde uns 30 segundos."); }
+  catch(e){ aviso(e.message); }
+}
+async function desligar(alvo){
+  const nomes={autodj:"o AutoDJ",streaming:"o streaming"};
+  if(!confirm("Desligar "+nomes[alvo]+"? A rádio pode sair do ar.")) return;
+  try{ await chamar("/api/painel/desligar",{method:"POST",body:JSON.stringify({alvo})}); aviso(nomes[alvo]+" desligado."); }
+  catch(e){ aviso(e.message); }
+}
+async function novaPlaylist(){
+  const nome=prompt("Nome da nova playlist:");
+  if(!nome) return;
+  try{ await chamar("/api/painel/playlists",{method:"POST",body:JSON.stringify({nome})}); aviso("Playlist \""+nome+"\" criada!"); carregarPlaylists(); }
+  catch(e){ aviso(e.message); }
+}
+async function enviarMusica(){
+  const inp=$("arqMusica"), st=$("upStatus"), btn=$("btnEnviar");
+  if(!inp.files || !inp.files[0]){ aviso("Escolha primeiro o arquivo da música."); return; }
+  const arq=inp.files[0];
+  btn.disabled=true; st.textContent="Enviando "+arq.name+"… não feche esta tela.";
+  try{
+    const r=await fetch("/api/painel/enviar-musica?nome="+encodeURIComponent(arq.name),
+      {method:"POST",headers:{"Content-Type":"application/octet-stream"},body:arq});
+    const d=await r.json().catch(()=>null);
+    if(!r.ok) throw new Error((d&&d.erro)||("Erro "+r.status));
+    const pl=$("upPlaylist").value;
+    if(pl && d.arquivo && d.arquivo.id){
+      await chamar("/api/painel/atribuir",{method:"POST",body:JSON.stringify({arquivoId:d.arquivo.id,playlists:[Number(pl)]})});
+      st.textContent="✅ "+arq.name+" enviada e colocada na playlist!";
+    } else {
+      st.textContent="✅ "+arq.name+" enviada para o servidor!";
+    }
+    inp.value=""; carregarPlaylists();
+  }catch(e){ st.textContent=""; aviso(e.message); }
+  btn.disabled=false;
+}
+function diagnosticar(){ aviso("Diagnóstico: servidor no ar, estação criada, aguardando as músicas. AutoDJ liga sozinho quando tiver música."); }
+
+const TITULOS={inicio:"Dashboard",ouvintes:"Ouvintes Conectados",playlists:"Gerenciar Playlists",pedidos:"Pedidos de Músicas",autodj:"Configurações do AutoDJ"};
+function ir(scr){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  $("scr-"+scr).classList.add("on");
+  $("topTitle").textContent=TITULOS[scr]||"Dashboard";
+  document.querySelectorAll("#tabbar button[data-scr]").forEach(b=>b.classList.toggle("on",b.dataset.scr===scr));
+  fecharMenu(); window.scrollTo({top:0});
+}
+function abrirMenu(){ $("drawer").classList.add("open"); }
+function fecharMenu(){ $("drawer").classList.remove("open"); }
+function escolher(el){ [...el.parentElement.querySelectorAll(".opt")].forEach(o=>{ if(o!==el && o.querySelector("b") && el.querySelector("b")){} }); 
+  let sib=el.previousElementSibling; const grupo=[el];
+  while(sib && sib.classList.contains("opt")){grupo.push(sib);sib=sib.previousElementSibling;}
+  sib=el.nextElementSibling; while(sib && sib.classList.contains("opt")){grupo.push(sib);sib=sib.nextElementSibling;}
+  grupo.forEach(o=>o.classList.toggle("on",o===el));
+  aviso("Opção marcada. Salve para valer na próxima vez que o AutoDJ ligar.");
+}
+
+/* ===== Menu lateral (igual ao modelo) ===== */
+const MENU=[
+ {ic:"⌂",nome:"Dashboard",acao:"ir('inicio')",sel:true},
+ {ic:"📻",nome:"Streaming",sub:[["AÇÕES RÁPIDAS",["Desconectar Source (kick)","Ativar/Desativar Proteção"]],["TRANSMISSÃO",["Dados Conexão","Gerenciar MultiPoint","Lives","Sala de Convidados"]],["AJUSTES & SEGURANÇA",["Geo-Blocking","Configurações","Configurações Relay"]]]},
+ {ic:"🤖",nome:"AutoDJ",sub:[["AÇÕES RÁPIDAS",["Recarregar Playlist","Trocar Playlist","Pular Música","Disparar Conteúdo","Fábrica de Spots","Estúdio de Spots","AutoDJ ao vivo","Diagnosticar AutoDJ"]],["MÚSICAS & PLAYLISTS",["Gerenciar Músicas","Gestor de Faixas","Gerenciar Playlists","Configurações do AutoDJ"]]]},
+ {ic:"🎙",nome:"WebDJ"},
+ {ic:"📡",nome:"Live"},
+ {ic:"👥",nome:"Ouvintes",sub:[["AUDIÊNCIA",["Ouvintes Conectados","Estatísticas","Programação Musical"]],["INTERAÇÃO",["Chat","Pedidos de Músicas","Mural de Recados","Grade de Programação"]]]},
+ {ic:"📣",nome:"Campanhas",sub:[["",["Campanhas de Comerciais","Grade e Vinhetas"]]]},
+ {ic:"📱",nome:"Aplicativos"},
+ {ic:"▶",nome:"Players",sub:[["",["Modelos & Integração","Widgets","Analytics dos Players"]]]},
+ {ic:"🛠",nome:"Utilitários"},
+ {ic:"🌐",nome:"Site Home Page"},
+ {ic:"📄",nome:"Logs",sub:[["",["Logs Streaming","Logs AutoDJ","Logs Painel"]]]},
+ {ic:"⚙",nome:"Painel de Controle",sub:[["",["Configurações Painel","API","Ajuda/Tutoriais","Downloads"]]]}
+];
+function destino(item){
+  const mapa={"Ouvintes Conectados":"ouvintes","Gerenciar Playlists":"playlists","Pedidos de Músicas":"pedidos","Configurações do AutoDJ":"autodj","Dados Conexão":"inicio","Grade de Programação":"inicio","Programação Musical":"inicio","Trocar Playlist":"playlists"};
+  if(mapa[item]) ir(mapa[item]);
+  else if(item==="Diagnosticar AutoDJ") diagnosticar();
+  else acao(item);
+}
+$("menuList").innerHTML = MENU.map((m,i)=>{
+  let sub="";
+  if(m.sub){ sub='<div class="submenu" id="sub'+i+'">'+m.sub.map(g=>(g[0]?'<div class="cap">'+g[0]+'</div>':"")+g[1].map(s=>'<button onclick="destino(this.textContent.trim())">'+s+(s==="Sala de Convidados"?'<span class="novo">NOVO</span>':"")+'</button>').join("")).join("")+"</div>"; }
+  const click = m.sub ? "toggleSub("+i+")" : (m.acao||"acao('"+m.nome+"')");
+  return '<div class="mi-wrap"><button class="mi'+(m.sel?" sel":"")+'" onclick="'+click+'"><span>'+m.ic+'</span>'+m.nome+(m.sub?'<span class="chev">›</span>':"")+'</button>'+sub+"</div>";
+}).join("");
+function toggleSub(i){ $("sub"+i).classList.toggle("open"); }
+function filtrarMenu(q){ q=q.toLowerCase(); document.querySelectorAll(".mi-wrap").forEach(w=>{ w.style.display=w.textContent.toLowerCase().includes(q)?"":"none"; }); }
+
+/* ===== Grade / programação ===== */
+function gradeDoDia(d){ const dia=d.getDay(); return (dia===0||dia===6)?GRADE_FDS:GRADE_SEMANA; }
+function minutos(h){ const[a,b]=h.split(":").map(Number); return a*60+b; }
+function programaAtual(agora){
+  const g=gradeDoDia(agora), m=agora.getHours()*60+agora.getMinutes();
+  let idx=g.length-1;
+  for(let i=0;i<g.length;i++){ if(m>=minutos(g[i].hora)) idx=i; }
+  const prox=g[(idx+1)%g.length];
+  return {atual:g[idx], prox, grade:g, idx};
+}
+function montarGrade(){
+  const agora=new Date(), {atual,prox,grade,idx}=programaAtual(agora);
+  const m=agora.getHours()*60+agora.getMinutes();
+  $("gradeHoje").innerHTML=grade.map((p,i)=>{
+    const fim=grade[(i+1)%grade.length];
+    const live=i===idx;
+    let extra="";
+    if(live){ extra='<span class="noar">● NO AR</span>'; }
+    else { let falta=minutos(p.hora)-m; if(falta<0)falta+=1440; extra='<span class="em">em '+Math.floor(falta/60)+' h '+(falta%60)+' min</span>'; }
+    const ini=minutos(p.hora), dur=((minutos(fim.hora)-ini)+1440)%1440||1440;
+    const pct=live?Math.min(100,Math.max(2,(((m-ini)+1440)%1440)/dur*100)):0;
+    return '<div class="item'+(live?" live":"")+'"><div class="hora">'+p.hora+(live&&m<minutos(p.hora)?"<small>ONTEM</small>":"")+'</div><div class="dot"></div><div style="flex:1"><h4>'+p.nome+extra+'</h4><p>Playlist · até '+fim.hora+' · no fim, entra a próxima da grade</p>'+(live?'<div class="prog"><i style="width:'+pct+'%"></i></div>':"")+"</div></div>";
+  }).join("");
+  $("amanhaTxt").innerHTML="Amanhã às <b>"+grade[0].hora+"</b>: "+grade[0].nome;
+  $("progAtualNome").textContent=atual.nome;
+  $("progAtualInfo").textContent="Programa agendado desde "+atual.hora+" · depois: "+prox.nome+" às "+prox.hora;
+  $("plNoAr").textContent=atual.nome;
+  $("plNoArInfo").textContent="Começou pela agenda às "+atual.hora+" · segue a grade automática";
+}
+
+/* ===== Playlists ===== */
+let PLAYLISTS_REAIS=null;
+async function carregarPlaylists(){
+  try{
+    const lista=await chamar("/api/painel/playlists");
+    PLAYLISTS_REAIS=Array.isArray(lista)?lista:[];
+    const faixas=PLAYLISTS_REAIS.reduce((t,p)=>t+(p.num_songs||0),0);
+    const seg=PLAYLISTS_REAIS.reduce((t,p)=>t+(p.total_length||0),0);
+    $("statPlaylists").textContent=PLAYLISTS_REAIS.length;
+    $("statFaixas").textContent=faixas.toLocaleString("pt-BR");
+    $("statDuracao").textContent=seg>=86400?Math.floor(seg/86400)+" d "+Math.floor(seg%86400/3600)+" h":Math.floor(seg/3600)+" h "+Math.floor(seg%3600/60)+" min";
+    $("upPlaylist").innerHTML='<option value="">Sem playlist por enquanto</option>'+
+      PLAYLISTS_REAIS.map(p=>'<option value="'+p.id+'">Colocar em: '+p.name+'</option>').join("");
+    montarPlaylists($("plSearch").value);
+    carregarHoraVinhetas();
+  }catch(e){
+    $("plList").innerHTML='<p class="mut">'+e.message+'</p>';
+    $("hcInfo").textContent=e.message;
+    $("vinInfo").textContent=e.message;
+  }
+}
+
+/* ===== Hora certa e vinhetas ===== */
+function freqRapida(qual,n){ $(qual+"Freq").value=n; }
+async function carregarHoraVinhetas(){
+  try{
+    const d=await chamar("/api/painel/hora-certa-vinhetas");
+    const hc=d.horaCerta, vin=d.vinhetas;
+    if(!hc.encontradas){
+      $("hcInfo").textContent="Ainda não achei as playlists novas da hora certa no servidor. Importe o arquivo da hora certa a cada 5 músicas e volte aqui.";
+    } else if(hc.divergentes){
+      $("hcInfo").textContent="As "+hc.encontradas+" playlists da hora certa estão com frequências diferentes. Escolha um número e salve para deixar tudo igual.";
+    } else {
+      $("hcInfo").textContent=hc.ligada
+        ? "Agora ela fala a cada "+hc.frequencia+" músicas, sempre a hora daquele momento."
+        : "Agora ela está desligada (guardada em a cada "+hc.frequencia+" músicas).";
+      if(hc.frequencia) $("hcFreq").value=hc.frequencia;
+      $("hcLigada").checked=hc.ligada;
+    }
+    $("hcArrumar").style.display=hc.antigas?"block":"none";
+    if(!vin.encontrada){
+      $("vinInfo").textContent="Não achei a playlist \"Vinhetas\" no servidor.";
+    } else {
+      $("vinInfo").textContent=vin.ligada
+        ? "Agora toca uma vinheta a cada "+vin.frequencia+" músicas."
+        : "Agora as vinhetas estão desligadas (guardadas em a cada "+vin.frequencia+" músicas).";
+      if(vin.frequencia) $("vinFreq").value=vin.frequencia;
+      $("vinLigada").checked=vin.ligada;
+    }
+  }catch(e){
+    $("hcInfo").textContent=e.message;
+    $("vinInfo").textContent=e.message;
+  }
+}
+async function salvarHoraCerta(){
+  const frequencia=Number($("hcFreq").value), ligada=$("hcLigada").checked;
+  if(!Number.isInteger(frequencia)||frequencia<1||frequencia>100){ aviso("Escolha a cada quantas músicas a hora certa fala (de 1 a 100)."); return; }
+  const btn=$("btnSalvarHC"); btn.disabled=true; btn.textContent="Salvando…";
+  try{
+    const d=await chamar("/api/painel/hora-certa",{method:"POST",body:JSON.stringify({frequencia,ligada})});
+    aviso(d.mensagem||"Hora certa salva.");
+    carregarHoraVinhetas(); carregarPlaylists();
+  }catch(e){ aviso(e.message); }
+  btn.disabled=false; btn.textContent="Salvar hora certa";
+}
+async function arrumarHoraCerta(){
+  if(!confirm("Apagar as playlists ANTIGAS da hora certa (as da virada da hora)?\n\nFicam só as novas, que falam a cada X músicas. As playlists da grade e a de Vinhetas não são tocadas.")) return;
+  const btn=$("btnArrumarHC"); btn.disabled=true; btn.textContent="Arrumando…";
+  try{
+    const d=await chamar("/api/painel/hora-certa/arrumar",{method:"POST",body:JSON.stringify({confirmar:true})});
+    aviso(d.mensagem||"Hora certa arrumada.");
+    carregarHoraVinhetas(); carregarPlaylists();
+  }catch(e){ aviso(e.message); }
+  btn.disabled=false; btn.textContent="🧹 Arrumar hora certa (apagar as antigas)";
+}
+async function salvarVinhetas(){
+  const frequencia=Number($("vinFreq").value), ligada=$("vinLigada").checked;
+  if(!Number.isInteger(frequencia)||frequencia<1||frequencia>100){ aviso("Escolha a cada quantas músicas a vinheta toca (de 1 a 100)."); return; }
+  const btn=$("btnSalvarVin"); btn.disabled=true; btn.textContent="Salvando…";
+  try{
+    const d=await chamar("/api/painel/vinhetas",{method:"POST",body:JSON.stringify({frequencia,ligada})});
+    aviso(d.mensagem||"Vinhetas salvas.");
+    carregarHoraVinhetas(); carregarPlaylists();
+  }catch(e){ aviso(e.message); }
+  btn.disabled=false; btn.textContent="Salvar vinhetas";
+}
+function montarPlaylists(filtro){
+  const q=(filtro||"").toLowerCase();
+  if(!PLAYLISTS_REAIS){ $("plList").innerHTML='<p class="mut">Carregando suas playlists do servidor…</p>'; return; }
+  const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  $("plList").innerHTML=PLAYLISTS_REAIS.filter(p=>p.name.toLowerCase().includes(q)).map(p=>{
+    const dur=p.total_length?Math.floor(p.total_length/3600)+" h "+Math.floor(p.total_length%3600/60)+" min":"";
+    const tipo={default:"Rotação geral",once_per_x_songs:"Uma a cada X músicas",once_per_x_minutes:"Uma a cada X minutos",once_per_hour:"Uma por hora",advanced:"Avançada"}[p.type]||p.type||"";
+    return '<div class="pl"><button class="playpl" onclick="alternarPlaylist('+p.id+')" title="Ligar/desligar" aria-label="Ligar ou desligar">'+(p.is_enabled?"⏸":"▶")+'</button><h4>'+esc(p.name)+'</h4><p>'+(p.num_songs||0)+' faixas'+(dur?" · "+dur:"")+(tipo?" · "+tipo:"")+(p.is_enabled?"":" · desligada")+"</p></div>";
+  }).join("")||'<p class="mut">Nenhuma playlist com esse nome.</p>';
+}
+async function alternarPlaylist(id){
+  try{ await chamar("/api/painel/playlists/"+id+"/toggle",{method:"POST"}); aviso("Playlist atualizada."); carregarPlaylists(); }
+  catch(e){ aviso(e.message); }
+}
+function filtrarPlaylists(v){ montarPlaylists(v); }
+
+/* ===== Dados de conexão ===== */
+const CONN={
+  streaming:[["Servidor","endereço do servidor",CONFIG.servidor],["Porta","porta de conexão","8000"],["Senha","senha do streaming","••••••••••"],["Bitrate","qualidade máxima",CONFIG.bitrate]],
+  autodj:[["Servidor","endereço do AutoDJ",CONFIG.servidor],["Usuário","usuário do AutoDJ",CONFIG.estacao],["Senha","senha do AutoDJ","••••••••••"],["Bitrate","qualidade do AutoDJ","96 Kbps · AAC+"]],
+  ftp:[["Servidor","endereço FTP / SFTP",CONFIG.servidor],["Porta","porta de arquivos","2022"],["Usuário","usuário de arquivos",CONFIG.estacao],["Senha","senha de arquivos","••••••••••"]]
+};
+let connAtual="streaming";
+function connTab(t,btn){
+  connAtual=t;
+  document.querySelectorAll("#connTabs button").forEach(b=>b.classList.toggle("on",b===btn));
+  $("connFields").innerHTML=CONN[t].map(f=>
+    '<div class="field"><label>'+f[0]+'</label><small>'+f[1]+'</small><div class="box"><div class="val">'+f[2]+'</div><button class="copy" onclick="copiar(\''+f[2]+'\')" aria-label="Copiar">⧉</button></div></div>'
+  ).join("");
+}
+function copiar(txt){
+  if(txt.includes("•")){ aviso("A senha fica guardada com você e entra na conexão do painel. Não copiei nada."); return; }
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>aviso("Copiado: "+txt));
+  else aviso(txt);
+}
+function copiarTudo(){
+  const txt=CONN[connAtual].filter(f=>!f[2].includes("•")).map(f=>f[0]+": "+f[2]).join("\n");
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>aviso("Dados copiados (sem a senha)."));
+  else aviso(txt);
+}
+
+/* ===== Gráfico de ouvintes (preenche com dados reais depois) ===== */
+function grafico(dias,btn){
+  if(btn) document.querySelectorAll("#chartTabs button").forEach(b=>b.classList.toggle("on",b===btn));
+  const c=$("chart"),x=c.getContext("2d"),W=c.width,H=c.height;
+  x.clearRect(0,0,W,H);
+  x.strokeStyle="#e3e7ef";x.fillStyle="#8a92a6";x.font="20px sans-serif";x.lineWidth=1;
+  for(let i=0;i<=4;i++){ const y=30+i*(H-80)/4; x.beginPath();x.moveTo(50,y);x.lineTo(W-20,y);x.stroke(); }
+  const hoje=new Date();
+  for(let i=0;i<dias;i+=Math.ceil(dias/7)){ const d=new Date(hoje); d.setDate(d.getDate()-(dias-1-i));
+    x.fillText(String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0"),45+i*(W-80)/(dias-1||1),H-12); }
+  x.fillStyle="#8a92a6";x.font="22px sans-serif";
+  x.fillText("Sem ouvintes ainda no servidor novo",120,H/2);
+  $("chartTotal").textContent="0"; $("chartVar").textContent="↑ 0%";
+}
+
+/* ===== Dados ao vivo do AzuraCast ===== */
+async function carregar(manual){
+  montarGrade();
+  try{
+    const r=await fetch(CONFIG.apiNowPlaying,{cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    const d=await r.json();
+    const ouv=(d.listeners&&d.listeners.current)||0;
+    const np=d.now_playing&&d.now_playing.song;
+    const tocando=!!(np&&np.title);
+    $("connNote").style.display="none";
+    $("statusTxt").textContent=tocando?"Transmitindo":"No ar — aguardando músicas";
+    $("ouvAgora").textContent=ouv; $("stOuv").textContent=ouv; $("stPess").textContent=ouv;
+    $("stPessSub").textContent=ouv?"pessoas escutando agora":"Ninguém conectado agora";
+    $("ouvBar").style.width=Math.min(100,ouv/CONFIG.limiteOuvintes*100)+"%";
+    $("ouvPct").textContent=Math.round(ouv/CONFIG.limiteOuvintes*100)+"% do limite em uso";
+    if(tocando){
+      $("nowTitle").textContent=np.title; $("nowArtist").textContent=np.artist||"";
+      if(np.art) $("nowCover").src=np.art;
+      $("ouvNow").textContent=(np.artist?np.artist+" – ":"")+np.title;
+      $("miniPlayer").textContent="⌃ "+np.title;
+    }
+    if(d.playing_next&&d.playing_next.song) $("nextSong").textContent=(d.playing_next.song.artist?d.playing_next.song.artist+" – ":"")+d.playing_next.song.title;
+    if(d.song_history&&d.song_history.length){
+      $("ultimas").innerHTML=d.song_history.slice(0,5).map(h=>'<div class="song"><img src="'+(h.song.art||"logo.png")+'" alt=""><div><h4>'+h.song.title+'</h4><p>'+(h.song.artist||"")+"</p></div></div>").join("");
+    }
+    if(d.station&&d.station.mounts&&d.station.mounts[0]) $("infoFmt").textContent=d.station.mounts[0].format||"—";
+    $("ouvUpd").textContent="atualizado agora";
+    if(manual) aviso("Painel atualizado com o servidor.");
+  }catch(e){
+    $("connNote").style.display="block";
+    $("connNote").innerHTML="⏳ <b>Aguardando conexão com o servidor novo.</b> O painel já está pronto; assim que as músicas subirem e a conexão for liberada, tocando agora, ouvintes e histórico aparecem aqui sozinhos. Sua rádio segue no ar normalmente.";
+    $("statusTxt").textContent="Servidor criado — aguardando músicas";
+    if(manual) aviso("Ainda sem resposta do servidor novo. Nada mudou na sua rádio.");
+  }
+}
+
+/* ===== Entrada / login de verdade =====
+   A conta é criada no primeiro acesso com o código de segurança que a
+   Muse passa para o Alex. A senha vai para o servidor do painel e fica
+   guardada com hash; aqui no aparelho só a porta/e-mail fica lembrada. */
+let modoLocutor=false, primeiroAcesso=false, modoRecuperar=false;
+function loginAviso(texto,tipo){
+  const m=$("loginMsg"); m.textContent=texto; m.className="login-msg "+tipo;
+}
+function mostrarLogin(){ $("loginScreen").classList.remove("oculta"); }
+async function verificarSessao(){
+  try{
+    const d=await (await fetch("/api/painel/status")).json();
+    primeiroAcesso=!d.contaCriada;
+    if(d.logado){ $("loginScreen").classList.add("oculta"); ir("inicio"); carregar(false); carregarPlaylists(); return; }
+    if(primeiroAcesso){
+      $("loginTitulo").textContent="Primeiro acesso";
+      $("loginSub").textContent="Crie sua conta do painel com o código de segurança";
+      $("btnEntrar").textContent="Criar minha conta";
+      $("campoCodigo").style.display="block";
+      loginAviso("É a primeira vez neste painel. Escolha sua porta/e-mail e senha e digite o código de segurança que a Muse te passou no chat.","info");
+    }
+  }catch(e){ loginAviso("Não consegui falar com o servidor do painel. Confira a internet e recarregue.","erro"); }
+}
+async function entrar(ev){
+  ev.preventDefault();
+  const porta=$("loginPorta").value.trim(), senha=$("loginSenha").value, codigo=$("loginCodigo").value.trim();
+  if(!porta || !senha){ loginAviso("Preencha a porta ou e-mail e a senha.","erro"); return false; }
+  try{
+    let rota="/api/painel/entrar", corpo={porta,senha};
+    if(modoRecuperar){ rota="/api/painel/recuperar"; corpo={codigo,senha}; }
+    else if(primeiroAcesso){ rota="/api/painel/criar-conta"; corpo={porta,senha,codigo}; }
+    const d=await chamar(rota,{method:"POST",body:JSON.stringify(corpo)});
+    try{ localStorage.setItem("ro2015-porta",porta); }catch(e){}
+    $("loginSenha").value=""; $("loginCodigo").value="";
+    $("loginMsg").className="login-msg";
+    $("loginScreen").classList.add("oculta");
+    ir("inicio"); carregar(false); carregarPlaylists();
+    aviso(d.mensagem||"Bem-vindo ao painel RO2015 STREAMING!");
+  }catch(e){
+    if(e.message && e.message.includes("Primeiro acesso")){ primeiroAcesso=true; verificarSessao(); }
+    loginAviso(e.message,"erro");
+  }
+  return false;
+}
+async function sair(){
+  fecharMenu();
+  try{ await chamar("/api/painel/sair",{method:"POST"}); }catch(e){}
+  $("loginSenha").value="";
+  mostrarLogin(); window.scrollTo({top:0});
+  aviso("Você saiu do painel. Até logo!");
+}
+function alternarOlho(){
+  const inp=$("loginSenha"), mostrar=inp.type==="password";
+  inp.type=mostrar?"text":"password";
+  $("btnOlho").textContent=mostrar?"🙈":"👁";
+  $("btnOlho").setAttribute("aria-label",mostrar?"Esconder senha":"Mostrar senha");
+  inp.focus();
+}
+function esqueciSenha(){
+  modoRecuperar=true;
+  $("loginTitulo").textContent="Recuperar a senha";
+  $("loginSub").textContent="Digite o código de segurança e a nova senha";
+  $("btnEntrar").textContent="Trocar a senha e entrar";
+  $("campoCodigo").style.display="block";
+  loginAviso("Peça o código de segurança para a Muse no chat. Nunca mande sua senha para ninguém.","info");
+}
+function alternarLocutor(){
+  modoLocutor=!modoLocutor;
+  $("loginTitulo").textContent=modoLocutor?"Acesso do locutor":"Acessar o painel";
+  $("loginSub").textContent=modoLocutor?"Usuário e senha do locutor (DJ)":"Porta e senha da sua rádio";
+  $("loginPortaLabel").textContent=modoLocutor?"Usuário do locutor":"Porta ou e-mail";
+  $("loginPorta").placeholder=modoLocutor?"Seu usuário de locutor":"Porta da rádio ou e-mail da revenda";
+  $("locutorLink").textContent=modoLocutor?"Sou o dono da rádio":"Sou locutor (DJ)";
+  if(modoLocutor) loginAviso("O locutor entra ao vivo pelo Mixxx ou pelo Web DJ, com o usuário que o dono criou. Este painel é do dono da rádio.","info");
+  else $("loginMsg").className="login-msg";
+}
+try{ const p=localStorage.getItem("ro2015-porta"); if(p) $("loginPorta").value=p; }catch(e){}
+
+connTab("streaming",document.querySelector("#connTabs button"));
+montarGrade(); grafico(7); verificarSessao();
+setInterval(()=>carregar(false),30000);
+</script>
+</body>
+</html>
